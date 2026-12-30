@@ -1,24 +1,20 @@
-<<<<<<< HEAD
 # PackSmart
 
 An offline-first Flutter travel packing application located in `Source-Code/`.
 
+## Screenshot
+![PackSmart App Shell](assets/screenshots/01-app-shell.png)
+
 ## Features
-- **100% Offline:** All trips, checklists, templates, and preferences are stored locally.
-- **Trip Management:** Create, edit, duplicate, archive, and track packing progress for multiple trips.
-- **Smart Suggestions Engine:** Offline rule-based packing recommendations by trip type, duration, climate, and traveler count.
-- **Prebuilt & Custom Templates:** Beach, Business, Weekend Getaway, Camping/Hiking, International Flight, and Winter Ski templates.
-- **Weight Tracker & Insights:** Category breakdown, packed vs. remaining ratio, and luggage weight limit gauge.
-- **Search, Filter & Sort:** Quickly find items, filter by status/essential, and sort by category, name, priority, or weight.
-- **Settings & Backup:** Light/Dark/System theme, `kg`/`lb` units, and local JSON export/import.
+- **100% Offline & Private:** All trips, checklists, templates, forgotten items, and preferences stay on-device (`SharedPreferences`). No account, no tracking, no internet required.
+- **Splash Screen & Home Dashboard:** Animated splash screen, active trip summary, overall packed/pending progress, quick shortcuts (**New Trip**, **Saved Lists**, **Forgotten**), and live trip search.
+- **Smart Offline Generator:** Rule-based packing list generator driven by trip type (`Weekend`, `Trekking`, `Business`, `Custom`, `Beach`, `Camping`, `International`, `Winter Ski`), duration, and weather (`Hot`, `Cold`, `Rainy`, `Mild`) with duplicate merging and duration-based quantity scaling.
+- **Checklist Management:** Grouped by category (`Clothing`, `Toiletries`, `Documents`, `Electronics`, `Medicines`, `First Aid`, `Travel Essentials`, `Gear`, `Misc`) with inline `-`/`+` quantity steppers, add/edit/delete (with Undo), pack/unpack checkboxes, search, filters, remaining item counts, reset confirmation, travel overview card, and plain-text sharing (private notes excluded by default).
+- **Manual Forgotten Items & "Forgot Last Time":** Manually log items forgotten after trips (never assuming unchecked items were forgotten). Recommends them when creating new trips with include/dismiss controls and duplicate prevention.
+- **Editable Templates & Saved Trips:** Prebuilt templates plus custom reusable templates, and trip reopen/edit/duplicate (resets packed status)/archive/delete.
+- **Settings & Backup:** Light/Dark/System theme, metric/imperial weight units (`kg`/`lb`), offline JSON backup export, privacy info, and local data deletion with confirmation.
 
-## Repository Structure
-- `Source-Code/` — Flutter application
-- `apk/` — Release APK output directory
-- `assets/` — Documentation screenshots
-- `setup/` — Template scaffolding, commit agent skill, and keylogger source
-
-## Development
+## Setup & Installation
 ```powershell
 cd Source-Code
 flutter pub get
@@ -26,6 +22,8 @@ flutter analyze
 flutter test
 flutter build apk --release
 ```
-=======
-# Sample05
->>>>>>> 57d2fbfb9a03518825d59075a72248e5b4b5a6f8
+
+Install the release APK on a connected Android device:
+```powershell
+adb install -r apk\packsmart-1.0.0.apk
+```
