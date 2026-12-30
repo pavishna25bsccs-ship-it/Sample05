@@ -3,6 +3,8 @@ import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import '../models/packing_models.dart';
 import '../providers/packsmart_provider.dart';
+import '../services/templates_and_suggestions.dart';
+import 'trip_detail_screen.dart';
 
 class CreateTripScreen extends StatefulWidget {
   const CreateTripScreen({super.key, this.initialTemplate});
@@ -88,7 +90,7 @@ class _CreateTripScreenState extends State<CreateTripScreen> {
     if (!formValid || !datesValid) return;
 
     final provider = context.read<PackSmartProvider>();
-    await provider.addTrip(
+    final trip = await provider.addTrip(
       name: _nameCtrl.text.trim(),
       destination: _destCtrl.text.trim(),
       startDate: _startDate,
@@ -99,7 +101,19 @@ class _CreateTripScreenState extends State<CreateTripScreen> {
       weightLimitKg: _weightLimitKg,
       template: _selectedTemplate,
     );
-    if (mounted) Navigator.of(context).pop();
+
+    if (_selectedTemplate == null) {
+      final generatedItems = SmartSuggestionsEngine.generateListForTrip(trip);
+      await provider.updateTrip(trip.copyWith(items: generatedItems));
+    }
+
+    if (mounted) {
+      Navigator.of(context).pushReplacement(
+        MaterialPageRoute(
+          builder: (_) => TripDetailScreen(tripId: trip.id),
+        ),
+      );
+    }
   }
 
   @override
@@ -291,8 +305,8 @@ class _CreateTripScreenState extends State<CreateTripScreen> {
             const SizedBox(height: 24),
             FilledButton.icon(
               onPressed: _save,
-              icon: const Icon(Icons.check),
-              label: const Text('Create Trip'),
+              icon: const Icon(Icons.auto_awesome_outlined),
+              label: const Text('Generate Packing List'),
             ),
           ],
         ),
