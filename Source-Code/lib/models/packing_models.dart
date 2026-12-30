@@ -61,7 +61,7 @@ enum Climate {
 }
 
 class PackingItem {
-  const PackingItem({
+  PackingItem({
     required this.id,
     required this.name,
     required this.category,
@@ -70,7 +70,12 @@ class PackingItem {
     this.isPacked = false,
     this.isEssential = false,
     this.notes = '',
-  });
+    DateTime? createdAt,
+    DateTime? updatedAt,
+  })  : createdAt = createdAt ?? DateTime.now(),
+        updatedAt = updatedAt ?? DateTime.now() {
+    validate();
+  }
 
   final String id;
   final String name;
@@ -80,6 +85,24 @@ class PackingItem {
   final bool isPacked;
   final bool isEssential;
   final String notes;
+  final DateTime createdAt;
+  final DateTime updatedAt;
+
+  void validate() {
+    if (id.trim().isEmpty) {
+      throw ArgumentError.value(id, 'id', 'PackingItem id cannot be empty');
+    }
+    if (name.trim().isEmpty) {
+      throw ArgumentError.value(name, 'name', 'PackingItem name cannot be empty');
+    }
+    if (quantity < 1) {
+      throw ArgumentError.value(quantity, 'quantity', 'Quantity must be >= 1');
+    }
+    if (weightGrams < 0) {
+      throw ArgumentError.value(
+          weightGrams, 'weightGrams', 'Weight cannot be negative');
+    }
+  }
 
   int get totalWeightGrams => weightGrams * quantity;
 
@@ -92,6 +115,8 @@ class PackingItem {
     bool? isPacked,
     bool? isEssential,
     String? notes,
+    DateTime? createdAt,
+    DateTime? updatedAt,
   }) {
     return PackingItem(
       id: id ?? this.id,
@@ -102,6 +127,8 @@ class PackingItem {
       isPacked: isPacked ?? this.isPacked,
       isEssential: isEssential ?? this.isEssential,
       notes: notes ?? this.notes,
+      createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? DateTime.now(),
     );
   }
 
@@ -114,6 +141,8 @@ class PackingItem {
         'isPacked': isPacked,
         'isEssential': isEssential,
         'notes': notes,
+        'createdAt': createdAt.toIso8601String(),
+        'updatedAt': updatedAt.toIso8601String(),
       };
 
   factory PackingItem.fromJson(Map<String, dynamic> json) => PackingItem(
@@ -125,11 +154,112 @@ class PackingItem {
         isPacked: json['isPacked'] as bool? ?? false,
         isEssential: json['isEssential'] as bool? ?? false,
         notes: json['notes'] as String? ?? '',
+        createdAt: json['createdAt'] != null
+            ? DateTime.parse(json['createdAt'] as String)
+            : null,
+        updatedAt: json['updatedAt'] != null
+            ? DateTime.parse(json['updatedAt'] as String)
+            : null,
+      );
+}
+
+class ForgottenItem {
+  ForgottenItem({
+    required this.id,
+    required this.tripId,
+    required this.name,
+    required this.category,
+    this.quantity = 1,
+    this.notes = '',
+    this.isResolved = false,
+    DateTime? createdAt,
+    this.resolvedAt,
+  }) : createdAt = createdAt ?? DateTime.now() {
+    validate();
+  }
+
+  final String id;
+  final String tripId;
+  final String name;
+  final PackingCategory category;
+  final int quantity;
+  final String notes;
+  final bool isResolved;
+  final DateTime createdAt;
+  final DateTime? resolvedAt;
+
+  void validate() {
+    if (id.trim().isEmpty) {
+      throw ArgumentError.value(id, 'id', 'ForgottenItem id cannot be empty');
+    }
+    if (tripId.trim().isEmpty) {
+      throw ArgumentError.value(
+          tripId, 'tripId', 'ForgottenItem tripId cannot be empty');
+    }
+    if (name.trim().isEmpty) {
+      throw ArgumentError.value(
+          name, 'name', 'ForgottenItem name cannot be empty');
+    }
+    if (quantity < 1) {
+      throw ArgumentError.value(quantity, 'quantity', 'Quantity must be >= 1');
+    }
+  }
+
+  ForgottenItem copyWith({
+    String? id,
+    String? tripId,
+    String? name,
+    PackingCategory? category,
+    int? quantity,
+    String? notes,
+    bool? isResolved,
+    DateTime? createdAt,
+    DateTime? resolvedAt,
+  }) {
+    return ForgottenItem(
+      id: id ?? this.id,
+      tripId: tripId ?? this.tripId,
+      name: name ?? this.name,
+      category: category ?? this.category,
+      quantity: quantity ?? this.quantity,
+      notes: notes ?? this.notes,
+      isResolved: isResolved ?? this.isResolved,
+      createdAt: createdAt ?? this.createdAt,
+      resolvedAt: resolvedAt ?? this.resolvedAt,
+    );
+  }
+
+  Map<String, dynamic> toJson() => {
+        'id': id,
+        'tripId': tripId,
+        'name': name,
+        'category': category.name,
+        'quantity': quantity,
+        'notes': notes,
+        'isResolved': isResolved,
+        'createdAt': createdAt.toIso8601String(),
+        'resolvedAt': resolvedAt?.toIso8601String(),
+      };
+
+  factory ForgottenItem.fromJson(Map<String, dynamic> json) => ForgottenItem(
+        id: json['id'] as String,
+        tripId: json['tripId'] as String,
+        name: json['name'] as String,
+        category: PackingCategory.fromName(json['category'] as String? ?? 'misc'),
+        quantity: (json['quantity'] as num?)?.toInt() ?? 1,
+        notes: json['notes'] as String? ?? '',
+        isResolved: json['isResolved'] as bool? ?? false,
+        createdAt: json['createdAt'] != null
+            ? DateTime.parse(json['createdAt'] as String)
+            : null,
+        resolvedAt: json['resolvedAt'] != null
+            ? DateTime.parse(json['resolvedAt'] as String)
+            : null,
       );
 }
 
 class Trip {
-  const Trip({
+  Trip({
     required this.id,
     required this.name,
     required this.destination,
@@ -141,7 +271,12 @@ class Trip {
     this.weightLimitKg = 20.0,
     this.items = const [],
     this.isArchived = false,
-  });
+    DateTime? createdAt,
+    DateTime? updatedAt,
+  })  : createdAt = createdAt ?? DateTime.now(),
+        updatedAt = updatedAt ?? DateTime.now() {
+    validate();
+  }
 
   final String id;
   final String name;
@@ -154,6 +289,31 @@ class Trip {
   final double weightLimitKg;
   final List<PackingItem> items;
   final bool isArchived;
+  final DateTime createdAt;
+  final DateTime updatedAt;
+
+  void validate() {
+    if (id.trim().isEmpty) {
+      throw ArgumentError.value(id, 'id', 'Trip id cannot be empty');
+    }
+    if (name.trim().isEmpty) {
+      throw ArgumentError.value(name, 'name', 'Trip name cannot be empty');
+    }
+    if (destination.trim().isEmpty) {
+      throw ArgumentError.value(
+          destination, 'destination', 'Destination cannot be empty');
+    }
+    if (endDate.isBefore(startDate)) {
+      throw ArgumentError('endDate cannot be before startDate');
+    }
+    if (travelers < 1) {
+      throw ArgumentError.value(travelers, 'travelers', 'Travelers must be >= 1');
+    }
+    if (weightLimitKg <= 0) {
+      throw ArgumentError.value(
+          weightLimitKg, 'weightLimitKg', 'Weight limit must be > 0');
+    }
+  }
 
   int get durationDays {
     final diff = endDate.difference(startDate).inDays + 1;
@@ -181,6 +341,8 @@ class Trip {
     double? weightLimitKg,
     List<PackingItem>? items,
     bool? isArchived,
+    DateTime? createdAt,
+    DateTime? updatedAt,
   }) {
     return Trip(
       id: id ?? this.id,
@@ -194,6 +356,8 @@ class Trip {
       weightLimitKg: weightLimitKg ?? this.weightLimitKg,
       items: items ?? this.items,
       isArchived: isArchived ?? this.isArchived,
+      createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? DateTime.now(),
     );
   }
 
@@ -209,6 +373,8 @@ class Trip {
         'weightLimitKg': weightLimitKg,
         'items': items.map((e) => e.toJson()).toList(),
         'isArchived': isArchived,
+        'createdAt': createdAt.toIso8601String(),
+        'updatedAt': updatedAt.toIso8601String(),
       };
 
   factory Trip.fromJson(Map<String, dynamic> json) => Trip(
@@ -225,6 +391,12 @@ class Trip {
             .map((e) => PackingItem.fromJson(e as Map<String, dynamic>))
             .toList(),
         isArchived: json['isArchived'] as bool? ?? false,
+        createdAt: json['createdAt'] != null
+            ? DateTime.parse(json['createdAt'] as String)
+            : null,
+        updatedAt: json['updatedAt'] != null
+            ? DateTime.parse(json['updatedAt'] as String)
+            : null,
       );
 }
 

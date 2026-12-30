@@ -4,7 +4,7 @@ import 'package:packsmart/services/templates_and_suggestions.dart';
 
 void main() {
   test('PackingItem serialization round-trip', () {
-    const item = PackingItem(
+    final item = PackingItem(
       id: '1',
       name: 'Passport',
       category: PackingCategory.documents,
@@ -17,6 +17,44 @@ void main() {
     expect(restored.name, item.name);
     expect(restored.category, PackingCategory.documents);
     expect(restored.isEssential, isTrue);
+    expect(restored.createdAt.toIso8601String(), item.createdAt.toIso8601String());
+  });
+
+  test('ForgottenItem serialization round-trip', () {
+    final forgotten = ForgottenItem(
+      id: 'f1',
+      tripId: 't1',
+      name: 'Power bank',
+      category: PackingCategory.electronics,
+      quantity: 1,
+      notes: 'Left on desk',
+    );
+    final restored = ForgottenItem.fromJson(forgotten.toJson());
+    expect(restored.id, 'f1');
+    expect(restored.tripId, 't1');
+    expect(restored.name, 'Power bank');
+    expect(restored.isResolved, isFalse);
+  });
+
+  test('Model validation rejects invalid values', () {
+    expect(
+      () => PackingItem(
+        id: '1',
+        name: '',
+        category: PackingCategory.misc,
+      ),
+      throwsArgumentError,
+    );
+    expect(
+      () => Trip(
+        id: 't1',
+        name: 'Bad Trip',
+        destination: 'Nowhere',
+        startDate: DateTime(2026, 12, 10),
+        endDate: DateTime(2026, 12, 5),
+      ),
+      throwsArgumentError,
+    );
   });
 
   test('SmartSuggestionsEngine suggests climate-appropriate items', () {
