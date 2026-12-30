@@ -26,6 +26,8 @@ class _CreateTripScreenState extends State<CreateTripScreen> {
   double _weightLimitKg = 20.0;
   PackingTemplate? _selectedTemplate;
   String? _dateError;
+  final Set<String> _includedForgottenIds = {};
+  final Set<String> _dismissedForgottenIds = {};
 
   @override
   void initState() {
@@ -107,6 +109,33 @@ class _CreateTripScreenState extends State<CreateTripScreen> {
       await provider.updateTrip(trip.copyWith(items: generatedItems));
     }
 
+    // Merge user-selected "Forgot Last Time" items without duplicates
+    final currentTrip = provider.getTripById(trip.id) ?? trip;
+    final existingNames =
+        currentTrip.items.map((e) => e.name.trim().toLowerCase()).toSet();
+    final selectedForgotten = provider.forgottenItems
+        .where((f) =>
+            _includedForgottenIds.contains(f.id) &&
+            !_dismissedForgottenIds.contains(f.id))
+        .toList();
+    for (final f in selectedForgotten) {
+      final key = f.name.trim().toLowerCase();
+      if (!existingNames.contains(key)) {
+        existingNames.add(key);
+        await provider.addItem(
+          trip.id,
+          PackingItem(
+            id: '${f.id}_${DateTime.now().microsecondsSinceEpoch}',
+            name: f.name,
+            category: f.category,
+            quantity: f.quantity,
+            isEssential: true,
+            notes: 'Forgot last time',
+          ),
+        );
+      }
+    }
+
     if (mounted) {
       Navigator.of(context).pushReplacement(
         MaterialPageRoute(
@@ -118,7 +147,11 @@ class _CreateTripScreenState extends State<CreateTripScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final templates = context.watch<PackSmartProvider>().allTemplates;
+    final provider = context.watch<PackSmartProvider>();
+    final templates = provider.allTemplates;
+    final forgottenCandidates = provider.forgottenItems
+        .where((f) => !_dismissedForgottenIds.contains(f.id))
+        .toList();
     final dateFmt = DateFormat('MMM d, yyyy');
     final scheme = Theme.of(context).colorScheme;
 
@@ -302,6 +335,43 @@ class _CreateTripScreenState extends State<CreateTripScreen> {
                 ),
               ],
             ),
+            if (forgottenCandidates.isNotEmpty) ...[
+              const SizedBox(height: 16),
+              Text(
+                'Forgot Last Time',
+                style: Theme.of(context)
+                    .textTheme
+                    .labelLarge
+                    ?.copyWith(color: scheme.error),
+              ),
+              const SizedBox(height: 8),
+              ...forgottenCandidates.map((f) {
+                final included = _includedForgottenIds.contains(f.id);
+                return Card(
+                  margin: const EdgeInsets.only(bottom: 8),
+                  child: CheckboxListTile(
+                    value: included,
+                    onChanged: (v) => setState(() {
+                      if (v == true) {
+                        _includedForgottenIds.add(f.id);
+                      } else {
+                        _includedForgottenIds.remove(f.id);
+                      }
+                    }),
+                    title: Text(f.name),
+                    subtitle: Text('Forgot Last Time • ${f.category.label}'),
+                    secondary: IconButton(
+                      tooltip: 'Dismiss',
+                      icon: const Icon(Icons.close, size: 18),
+                      onPressed: () => setState(() {
+                        _dismissedForgottenIds.add(f.id);
+                        _includedForgottenIds.remove(f.id);
+                      }),
+                    ),
+                  ),
+                );
+              }),
+            ],
             const SizedBox(height: 24),
             FilledButton.icon(
               onPressed: _save,

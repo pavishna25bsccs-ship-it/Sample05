@@ -14,12 +14,21 @@ class TripsScreen extends StatefulWidget {
 
 class _TripsScreenState extends State<TripsScreen> {
   bool _showArchived = false;
+  String _searchQuery = '';
 
   @override
   Widget build(BuildContext context) {
     final provider = context.watch<PackSmartProvider>();
-    final trips =
+    final baseTrips =
         _showArchived ? provider.archivedTrips : provider.activeTrips;
+    final query = _searchQuery.trim().toLowerCase();
+    final trips = query.isEmpty
+        ? baseTrips
+        : baseTrips
+            .where((t) =>
+                t.name.toLowerCase().contains(query) ||
+                t.destination.toLowerCase().contains(query))
+            .toList();
     final activeTrips = provider.activeTrips;
     final totalItems =
         activeTrips.fold<int>(0, (sum, t) => sum + t.items.length);
@@ -86,6 +95,14 @@ class _TripsScreenState extends State<TripsScreen> {
                 .textTheme
                 .titleMedium
                 ?.copyWith(fontWeight: FontWeight.bold),
+          ),
+          const SizedBox(height: 10),
+          TextField(
+            decoration: const InputDecoration(
+              hintText: 'Search trips by name or destination...',
+              prefixIcon: Icon(Icons.search),
+            ),
+            onChanged: (v) => setState(() => _searchQuery = v),
           ),
           const SizedBox(height: 10),
           if (trips.isEmpty)
