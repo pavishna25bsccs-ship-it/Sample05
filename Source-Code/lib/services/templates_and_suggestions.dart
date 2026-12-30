@@ -229,4 +229,43 @@ class SmartSuggestionsEngine {
 
     return suggestions;
   }
+
+  /// Generates a complete, deduplicated offline packing list for [trip]
+  /// by combining the matching template with essentials, duration scaling,
+  /// and weather rules.
+  static List<PackingItem> generateListForTrip(Trip trip) {
+    final merged = <String, PackingItem>{};
+
+    void mergeItem(PackingItem item) {
+      final key = item.name.trim().toLowerCase();
+      final existing = merged[key];
+      if (existing == null) {
+        merged[key] = item.copyWith(id: _uuid.v4(), isPacked: false);
+      } else {
+        merged[key] = existing.copyWith(
+          quantity: item.quantity > existing.quantity
+              ? item.quantity
+              : existing.quantity,
+          isEssential: existing.isEssential || item.isEssential,
+        );
+      }
+    }
+
+    // 1. Base items from matching template
+    final templates = PrebuiltTemplates.all();
+    final match = templates.where((t) => t.type == trip.type).toList();
+    if (match.isNotEmpty) {
+      for (final item in match.first.items) {
+        mergeItem(item);
+      }
+    }
+
+    // 2. Merge smart suggestions (essentials, duration, weather, trip type)
+    final suggested = suggestForTrip(trip.copyWith(items: const []));
+    for (final item in suggested) {
+      mergeItem(item);
+    }
+
+    return merged.values.toList();
+  }
 }

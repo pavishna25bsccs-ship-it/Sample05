@@ -73,4 +73,22 @@ void main() {
     expect(names, contains('Passport'));
     expect(names, contains('Laundry bag'));
   });
+
+  test('SmartSuggestionsEngine.generateListForTrip merges duplicates', () {
+    final trip = Trip(
+      id: 't2',
+      name: 'Cold Trek',
+      destination: 'Manali',
+      startDate: DateTime(2026, 12, 1),
+      endDate: DateTime(2026, 12, 6),
+      type: TripType.trekking,
+      climate: Climate.cold,
+    );
+    final generated = SmartSuggestionsEngine.generateListForTrip(trip);
+    final names = generated.map((e) => e.name.toLowerCase()).toList();
+    expect(names.toSet().length, names.length); // no duplicates
+    expect(names, contains('first aid kit'));
+    expect(names, contains('warm jacket'));
+    expect(names, contains('laundry bag'));
+  });
 }
