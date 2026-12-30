@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../models/packing_models.dart';
 import '../providers/packsmart_provider.dart';
+import '../widgets/stat_card.dart';
 
 class InsightsScreen extends StatelessWidget {
   const InsightsScreen({super.key});
@@ -34,7 +35,7 @@ class InsightsScreen extends StatelessWidget {
           Row(
             children: [
               Expanded(
-                child: _StatCard(
+                child: StatCard(
                   label: 'Active Trips',
                   value: '${trips.length}',
                   icon: Icons.luggage_outlined,
@@ -42,7 +43,7 @@ class InsightsScreen extends StatelessWidget {
               ),
               const SizedBox(width: 12),
               Expanded(
-                child: _StatCard(
+                child: StatCard(
                   label: 'Items Packed',
                   value: '$packedItems / $totalItems',
                   icon: Icons.check_circle_outline,
@@ -51,7 +52,7 @@ class InsightsScreen extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 12),
-          _StatCard(
+          StatCard(
             label: 'Total Estimated Luggage Weight',
             value: provider.formatWeight(totalWeightKg),
             icon: Icons.scale_outlined,
@@ -114,57 +115,6 @@ class InsightsScreen extends StatelessWidget {
               ),
             ),
         ],
-      ),
-    );
-  }
-}
-
-class _StatCard extends StatelessWidget {
-  const _StatCard({
-    required this.label,
-    required this.value,
-    required this.icon,
-  });
-  final String label;
-  final String value;
-  final IconData icon;
-
-  @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Row(
-          children: [
-            CircleAvatar(
-              backgroundColor: scheme.primaryContainer,
-              foregroundColor: scheme.onPrimaryContainer,
-              child: Icon(icon),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    value,
-                    style: Theme.of(context)
-                        .textTheme
-                        .titleLarge
-                        ?.copyWith(fontWeight: FontWeight.bold),
-                  ),
-                  Text(
-                    label,
-                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                          color: scheme.outline,
-                        ),
-                  ),
-                ],
-              ),
-            ),
-          ],
-        ),
       ),
     );
   }
