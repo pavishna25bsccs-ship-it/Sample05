@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import 'package:uuid/uuid.dart';
 import '../models/packing_models.dart';
@@ -62,6 +63,11 @@ class _TripDetailScreenState extends State<TripDetailScreen> {
             onPressed: () => _saveAsTemplateDialog(context, trip),
           ),
           IconButton(
+            tooltip: 'Share Packing List',
+            icon: const Icon(Icons.share_outlined),
+            onPressed: () => _sharePackingList(context, trip),
+          ),
+          IconButton(
             tooltip: 'Reset Checklist',
             icon: const Icon(Icons.restart_alt_outlined),
             onPressed: () => _confirmResetChecklist(context, trip),
@@ -74,6 +80,50 @@ class _TripDetailScreenState extends State<TripDetailScreen> {
             padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
             child: Column(
               children: [
+                Card(
+                  margin: const EdgeInsets.only(bottom: 10),
+                  child: Padding(
+                    padding: const EdgeInsets.all(12),
+                    child: Wrap(
+                      spacing: 12,
+                      runSpacing: 6,
+                      children: [
+                        Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            const Icon(Icons.place_outlined, size: 16),
+                            const SizedBox(width: 4),
+                            Text(trip.destination),
+                          ],
+                        ),
+                        Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            const Icon(Icons.schedule_outlined, size: 16),
+                            const SizedBox(width: 4),
+                            Text('${trip.durationDays} days'),
+                          ],
+                        ),
+                        Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(trip.type.icon, size: 16),
+                            const SizedBox(width: 4),
+                            Text(trip.type.label),
+                          ],
+                        ),
+                        Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(trip.climate.icon, size: 16),
+                            const SizedBox(width: 4),
+                            Text(trip.climate.label),
+                          ],
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
@@ -509,6 +559,29 @@ class _TripDetailScreenState extends State<TripDetailScreen> {
           const SnackBar(content: Text('Checklist reset')),
         );
       }
+    }
+  }
+
+  Future<void> _sharePackingList(BuildContext context, Trip trip) async {
+    final buffer = StringBuffer()
+      ..writeln('PackSmart — ${trip.name}')
+      ..writeln(
+          '${trip.destination} • ${trip.durationDays} days • ${trip.type.label} • ${trip.climate.label}')
+      ..writeln(
+          'Progress: ${trip.packedCount}/${trip.items.length} packed')
+      ..writeln();
+    for (final item in trip.items) {
+      final box = item.isPacked ? '[x]' : '[ ]';
+      // Private notes are intentionally omitted by default.
+      buffer.writeln('$box ${item.name} (x${item.quantity}) - ${item.category.label}');
+    }
+    await Clipboard.setData(ClipboardData(text: buffer.toString()));
+    if (context.mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Packing list copied (private notes excluded)'),
+        ),
+      );
     }
   }
 }
