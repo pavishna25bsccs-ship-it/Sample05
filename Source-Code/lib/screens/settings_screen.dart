@@ -92,15 +92,68 @@ class SettingsScreen extends StatelessWidget {
                     }
                   },
                 ),
+                const Divider(height: 1),
+                ListTile(
+                  leading: Icon(Icons.delete_forever_outlined,
+                      color: Theme.of(context).colorScheme.error),
+                  title: Text(
+                    'Delete all local data',
+                    style:
+                        TextStyle(color: Theme.of(context).colorScheme.error),
+                  ),
+                  subtitle:
+                      const Text('Clears trips, templates, and forgotten items'),
+                  onTap: () async {
+                    final confirmed = await showDialog<bool>(
+                      context: context,
+                      builder: (ctx) => AlertDialog(
+                        title: const Text('Delete all local data?'),
+                        content: const Text(
+                          'This removes your saved trips, custom templates, and forgotten items from this device. This action cannot be undone.',
+                        ),
+                        actions: [
+                          TextButton(
+                            onPressed: () => Navigator.of(ctx).pop(false),
+                            child: const Text('Cancel'),
+                          ),
+                          FilledButton(
+                            onPressed: () => Navigator.of(ctx).pop(true),
+                            child: const Text('Delete'),
+                          ),
+                        ],
+                      ),
+                    );
+                    if (confirmed == true && context.mounted) {
+                      await provider.resetSampleData();
+                      if (context.mounted) {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          const SnackBar(content: Text('Local data cleared')),
+                        );
+                      }
+                    }
+                  },
+                ),
               ],
             ),
           ),
           const SizedBox(height: 16),
           const Card(
-            child: ListTile(
-              leading: Icon(Icons.offline_pin_outlined),
-              title: Text('PackSmart v1.0.0'),
-              subtitle: Text('100% offline • Local storage only'),
+            child: Column(
+              children: [
+                ListTile(
+                  leading: Icon(Icons.privacy_tip_outlined),
+                  title: Text('Privacy & On-Device Storage'),
+                  subtitle: Text(
+                    'All data stays on your device. No account, no tracking, no internet required, and no unnecessary permissions.',
+                  ),
+                ),
+                Divider(height: 1),
+                ListTile(
+                  leading: Icon(Icons.offline_pin_outlined),
+                  title: Text('PackSmart v1.0.0'),
+                  subtitle: Text('100% offline • Local storage only'),
+                ),
+              ],
             ),
           ),
         ],
