@@ -91,4 +91,25 @@ void main() {
     expect(names, contains('warm jacket'));
     expect(names, contains('laundry bag'));
   });
+
+  test('scaleQuantityForDuration keeps one-time essentials at 1', () {
+    expect(
+      SmartSuggestionsEngine.scaleQuantityForDuration(
+        itemName: 'Passport',
+        category: PackingCategory.documents,
+        baseQuantity: 1,
+        durationDays: 10,
+      ),
+      1,
+    );
+    expect(
+      SmartSuggestionsEngine.scaleQuantityForDuration(
+        itemName: 'Underwear',
+        category: PackingCategory.clothing,
+        baseQuantity: 2,
+        durationDays: 6,
+      ),
+      7,
+    );
+  });
 }

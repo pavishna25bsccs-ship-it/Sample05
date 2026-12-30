@@ -268,4 +268,50 @@ class SmartSuggestionsEngine {
 
     return merged.values.toList();
   }
+
+  /// Calculates a sensible positive quantity for an item based on trip
+  /// duration while keeping one-time essentials at 1.
+  static int scaleQuantityForDuration({
+    required String itemName,
+    required PackingCategory category,
+    required int baseQuantity,
+    required int durationDays,
+  }) {
+    final safeBase = baseQuantity < 1 ? 1 : baseQuantity;
+    final days = durationDays < 1 ? 1 : durationDays;
+    final lower = itemName.toLowerCase();
+
+    const oneTimeKeywords = [
+      'passport',
+      'charger',
+      'adapter',
+      'wallet',
+      'id',
+      'laptop',
+      'first aid',
+      'toothbrush',
+      'headlamp',
+      'flashlight',
+      'umbrella',
+      'sunglasses',
+      'bottle',
+      'daypack',
+      'boots',
+      'jacket',
+      'coat',
+      'laundry bag',
+    ];
+    if (oneTimeKeywords.any(lower.contains)) {
+      return 1;
+    }
+
+    if (lower.contains('underwear') || lower.contains('sock')) {
+      return (days + 1).clamp(safeBase, 14);
+    }
+    if (category == PackingCategory.clothing &&
+        (lower.contains('shirt') || lower.contains('top') || lower.contains('tee'))) {
+      return days.clamp(safeBase, 10);
+    }
+    return safeBase;
+  }
 }
