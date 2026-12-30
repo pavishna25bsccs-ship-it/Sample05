@@ -238,6 +238,19 @@ class PackSmartProvider extends ChangeNotifier {
     notifyListeners();
   }
 
+  Future<void> updateCustomTemplate(PackingTemplate updated) async {
+    final exists = _customTemplates.any((t) => t.id == updated.id);
+    if (exists) {
+      _customTemplates = _customTemplates
+          .map((t) => t.id == updated.id ? updated : t)
+          .toList();
+    } else {
+      _customTemplates = [updated, ..._customTemplates];
+    }
+    await _storage.saveCustomTemplates(_customTemplates);
+    notifyListeners();
+  }
+
   Future<String> exportBackupJson() => _storage.exportBackupJson();
 
   Future<int> importBackupJson(String json) async {
