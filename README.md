@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # PackSmart
 
 An offline-first Flutter travel packing application located in `Source-Code/`.
@@ -25,3 +26,6 @@ flutter analyze
 flutter test
 flutter build apk --release
 ```
+=======
+# Sample05
+>>>>>>> 57d2fbfb9a03518825d59075a72248e5b4b5a6f8
