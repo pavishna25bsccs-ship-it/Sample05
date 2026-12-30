@@ -205,13 +205,40 @@ class _TripDetailScreenState extends State<TripDetailScreen> {
                                         ),
                                       if (item.isEssential) 'Essential',
                                     ].join(' • ')),
-                                    secondary: IconButton(
-                                      icon: const Icon(Icons.edit_outlined),
-                                      onPressed: () => _showItemSheet(
-                                        context,
-                                        trip.id,
-                                        existing: item,
-                                      ),
+                                    secondary: Row(
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        IconButton(
+                                          tooltip: 'Decrease quantity',
+                                          icon: const Icon(Icons.remove_circle_outline, size: 20),
+                                          onPressed: item.quantity > 1
+                                              ? () => provider.updateItem(
+                                                    trip.id,
+                                                    item.copyWith(
+                                                        quantity: item.quantity - 1),
+                                                  )
+                                              : null,
+                                        ),
+                                        Text('${item.quantity}'),
+                                        IconButton(
+                                          tooltip: 'Increase quantity',
+                                          icon: const Icon(Icons.add_circle_outline, size: 20),
+                                          onPressed: () => provider.updateItem(
+                                            trip.id,
+                                            item.copyWith(
+                                                quantity: item.quantity + 1),
+                                          ),
+                                        ),
+                                        IconButton(
+                                          tooltip: 'Edit item',
+                                          icon: const Icon(Icons.edit_outlined, size: 20),
+                                          onPressed: () => _showItemSheet(
+                                            context,
+                                            trip.id,
+                                            existing: item,
+                                          ),
+                                        ),
+                                      ],
                                     ),
                                   ),
                                 ),
