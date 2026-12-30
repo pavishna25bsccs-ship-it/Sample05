@@ -5,6 +5,7 @@ import '../models/packing_models.dart';
 class StorageService {
   static const _tripsKey = 'packsmart_trips_v1';
   static const _templatesKey = 'packsmart_custom_templates_v1';
+  static const _forgottenKey = 'packsmart_forgotten_items_v1';
   static const _themeModeKey = 'packsmart_theme_mode_v1';
   static const _usePoundsKey = 'packsmart_use_pounds_v1';
 
@@ -36,6 +37,22 @@ class StorageService {
     final prefs = await SharedPreferences.getInstance();
     final raw = jsonEncode(templates.map((e) => e.toJson()).toList());
     await prefs.setString(_templatesKey, raw);
+  }
+
+  Future<List<ForgottenItem>> loadForgottenItems() async {
+    final prefs = await SharedPreferences.getInstance();
+    final raw = prefs.getString(_forgottenKey);
+    if (raw == null || raw.isEmpty) return [];
+    final list = jsonDecode(raw) as List<dynamic>;
+    return list
+        .map((e) => ForgottenItem.fromJson(e as Map<String, dynamic>))
+        .toList();
+  }
+
+  Future<void> saveForgottenItems(List<ForgottenItem> items) async {
+    final prefs = await SharedPreferences.getInstance();
+    final raw = jsonEncode(items.map((e) => e.toJson()).toList());
+    await prefs.setString(_forgottenKey, raw);
   }
 
   Future<String> loadThemeMode() async {

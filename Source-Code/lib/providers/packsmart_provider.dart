@@ -13,6 +13,7 @@ class PackSmartProvider extends ChangeNotifier {
 
   List<Trip> _trips = [];
   List<PackingTemplate> _customTemplates = [];
+  List<ForgottenItem> _forgottenItems = [];
   ThemeMode _themeMode = ThemeMode.system;
   bool _usePounds = false;
   bool _isLoaded = false;
@@ -22,6 +23,7 @@ class PackSmartProvider extends ChangeNotifier {
   List<Trip> get archivedTrips => _trips.where((t) => t.isArchived).toList();
   List<PackingTemplate> get builtInTemplates => PrebuiltTemplates.all();
   List<PackingTemplate> get customTemplates => _customTemplates;
+  List<ForgottenItem> get forgottenItems => _forgottenItems;
   List<PackingTemplate> get allTemplates => [
         ..._customTemplates,
         ...PrebuiltTemplates.all(),
@@ -52,6 +54,7 @@ class PackSmartProvider extends ChangeNotifier {
   Future<void> init() async {
     _trips = await _storage.loadTrips();
     _customTemplates = await _storage.loadCustomTemplates();
+    _forgottenItems = await _storage.loadForgottenItems();
     final modeStr = await _storage.loadThemeMode();
     _themeMode = switch (modeStr) {
       'light' => ThemeMode.light,
@@ -264,8 +267,30 @@ class PackSmartProvider extends ChangeNotifier {
   Future<void> resetSampleData() async {
     _seedSampleTrip();
     _customTemplates = [];
+    _forgottenItems = [];
     await _storage.saveTrips(_trips);
     await _storage.saveCustomTemplates(_customTemplates);
+    await _storage.saveForgottenItems(_forgottenItems);
+    notifyListeners();
+  }
+
+  Future<void> addForgottenItem(ForgottenItem item) async {
+    _forgottenItems = [item, ..._forgottenItems];
+    await _storage.saveForgottenItems(_forgottenItems);
+    notifyListeners();
+  }
+
+  Future<void> updateForgottenItem(ForgottenItem updated) async {
+    _forgottenItems = _forgottenItems
+        .map((e) => e.id == updated.id ? updated : e)
+        .toList();
+    await _storage.saveForgottenItems(_forgottenItems);
+    notifyListeners();
+  }
+
+  Future<void> deleteForgottenItem(String id) async {
+    _forgottenItems = _forgottenItems.where((e) => e.id != id).toList();
+    await _storage.saveForgottenItems(_forgottenItems);
     notifyListeners();
   }
 }
