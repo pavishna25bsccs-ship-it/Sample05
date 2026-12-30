@@ -23,11 +23,13 @@ class _CreateTripScreenState extends State<CreateTripScreen> {
   int _travelers = 1;
   double _weightLimitKg = 20.0;
   PackingTemplate? _selectedTemplate;
+  String? _dateError;
 
   @override
   void initState() {
     super.initState();
-    _startDate = DateTime.now().add(const Duration(days: 3));
+    final now = DateTime.now();
+    _startDate = DateTime(now.year, now.month, now.day).add(const Duration(days: 3));
     _endDate = _startDate.add(const Duration(days: 4));
     _selectedTemplate = widget.initialTemplate;
     _type = _selectedTemplate?.type ?? TripType.weekend;
@@ -41,23 +43,50 @@ class _CreateTripScreenState extends State<CreateTripScreen> {
     super.dispose();
   }
 
-  Future<void> _pickDateRange() async {
-    final picked = await showDateRangePicker(
+  int get _durationDays => _endDate.difference(_startDate).inDays + 1;
+
+  bool _validateDates() {
+    if (_endDate.isBefore(_startDate)) {
+      setState(() {
+        _dateError = 'Return date cannot be earlier than departure date.';
+      });
+      return false;
+    }
+    setState(() => _dateError = null);
+    return true;
+  }
+
+  Future<void> _pickStartDate() async {
+    final picked = await showDatePicker(
       context: context,
+      initialDate: _startDate,
       firstDate: DateTime.now().subtract(const Duration(days: 30)),
       lastDate: DateTime.now().add(const Duration(days: 730)),
-      initialDateRange: DateTimeRange(start: _startDate, end: _endDate),
     );
     if (picked != null) {
-      setState(() {
-        _startDate = picked.start;
-        _endDate = picked.end;
-      });
+      setState(() => _startDate = picked);
+      _validateDates();
+    }
+  }
+
+  Future<void> _pickEndDate() async {
+    final picked = await showDatePicker(
+      context: context,
+      initialDate: _endDate.isBefore(_startDate) ? _startDate : _endDate,
+      firstDate: DateTime.now().subtract(const Duration(days: 30)),
+      lastDate: DateTime.now().add(const Duration(days: 730)),
+    );
+    if (picked != null) {
+      setState(() => _endDate = picked);
+      _validateDates();
     }
   }
 
   Future<void> _save() async {
-    if (!_formKey.currentState!.validate()) return;
+    final formValid = _formKey.currentState!.validate();
+    final datesValid = _validateDates();
+    if (!formValid || !datesValid) return;
+
     final provider = context.read<PackSmartProvider>();
     await provider.addTrip(
       name: _nameCtrl.text.trim(),
@@ -77,6 +106,7 @@ class _CreateTripScreenState extends State<CreateTripScreen> {
   Widget build(BuildContext context) {
     final templates = context.watch<PackSmartProvider>().allTemplates;
     final dateFmt = DateFormat('MMM d, yyyy');
+    final scheme = Theme.of(context).colorScheme;
 
     return Scaffold(
       appBar: AppBar(title: const Text('New Trip')),
@@ -87,36 +117,85 @@ class _CreateTripScreenState extends State<CreateTripScreen> {
           children: [
             TextFormField(
               controller: _nameCtrl,
+              textCapitalization: TextCapitalization.words,
               decoration: const InputDecoration(
                 labelText: 'Trip name',
                 hintText: 'e.g. Summer in Lisbon',
+                prefixIcon: Icon(Icons.title_outlined),
               ),
-              validator: (v) =>
-                  (v == null || v.trim().isEmpty) ? 'Enter a trip name' : null,
+              validator: (v) {
+                final text = v?.trim() ?? '';
+                if (text.isEmpty) return 'Please enter a trip name.';
+                if (text.length < 2) {
+                  return 'Trip name must be at least 2 characters.';
+                }
+                return null;
+              },
             ),
             const SizedBox(height: 12),
             TextFormField(
               controller: _destCtrl,
+              textCapitalization: TextCapitalization.words,
               decoration: const InputDecoration(
                 labelText: 'Destination',
                 hintText: 'e.g. Lisbon, Portugal',
+                prefixIcon: Icon(Icons.place_outlined),
               ),
-              validator: (v) => (v == null || v.trim().isEmpty)
-                  ? 'Enter a destination'
-                  : null,
+              validator: (v) {
+                final text = v?.trim() ?? '';
+                if (text.isEmpty) return 'Please enter a destination.';
+                if (text.length < 2) {
+                  return 'Destination must be at least 2 characters.';
+                }
+                return null;
+              },
             ),
             const SizedBox(height: 12),
-            Card(
-              child: ListTile(
-                leading: const Icon(Icons.date_range_outlined),
-                title: const Text('Dates'),
-                subtitle: Text(
-                  '${dateFmt.format(_startDate)} – ${dateFmt.format(_endDate)} (${_endDate.difference(_startDate).inDays + 1} days)',
+            Row(
+              children: [
+                Expanded(
+                  child: Card(
+                    child: ListTile(
+                      leading: const Icon(Icons.flight_takeoff_outlined),
+                      title: const Text('Departure'),
+                      subtitle: Text(dateFmt.format(_startDate)),
+                      onTap: _pickStartDate,
+                    ),
+                  ),
                 ),
-                trailing: const Icon(Icons.chevron_right),
-                onTap: _pickDateRange,
-              ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Card(
+                    child: ListTile(
+                      leading: const Icon(Icons.flight_land_outlined),
+                      title: const Text('Return'),
+                      subtitle: Text(dateFmt.format(_endDate)),
+                      onTap: _pickEndDate,
+                    ),
+                  ),
+                ),
+              ],
             ),
+            const SizedBox(height: 8),
+            Row(
+              children: [
+                Chip(
+                  avatar: const Icon(Icons.schedule_outlined, size: 16),
+                  label: Text(
+                    _durationDays >= 1
+                        ? 'Duration: $_durationDays ${_durationDays == 1 ? 'day' : 'days'}'
+                        : 'Invalid duration',
+                  ),
+                ),
+              ],
+            ),
+            if (_dateError != null) ...[
+              const SizedBox(height: 6),
+              Text(
+                _dateError!,
+                style: TextStyle(color: scheme.error, fontSize: 13),
+              ),
+            ],
             const SizedBox(height: 16),
             Text('Trip type', style: Theme.of(context).textTheme.labelLarge),
             const SizedBox(height: 8),
@@ -133,7 +212,8 @@ class _CreateTripScreenState extends State<CreateTripScreen> {
               }).toList(),
             ),
             const SizedBox(height: 16),
-            Text('Climate', style: Theme.of(context).textTheme.labelLarge),
+            Text('Weather / Climate',
+                style: Theme.of(context).textTheme.labelLarge),
             const SizedBox(height: 8),
             Wrap(
               spacing: 8,
