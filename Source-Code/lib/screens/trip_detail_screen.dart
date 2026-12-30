@@ -16,6 +16,7 @@ class TripDetailScreen extends StatefulWidget {
 class _TripDetailScreenState extends State<TripDetailScreen> {
   String _search = '';
   String _filter = 'all'; // all, unpacked, packed, essential
+  PackingCategory? _categoryFilter;
 
   @override
   Widget build(BuildContext context) {
@@ -34,7 +35,9 @@ class _TripDetailScreenState extends State<TripDetailScreen> {
         'essential' => item.isEssential,
         _ => true,
       };
-      return matchesSearch && matchesFilter;
+      final matchesCategory =
+          _categoryFilter == null || item.category == _categoryFilter;
+      return matchesSearch && matchesFilter && matchesCategory;
     }).toList();
 
     final grouped = <PackingCategory, List<PackingItem>>{};
@@ -58,6 +61,11 @@ class _TripDetailScreenState extends State<TripDetailScreen> {
             icon: const Icon(Icons.bookmark_add_outlined),
             onPressed: () => _saveAsTemplateDialog(context, trip),
           ),
+          IconButton(
+            tooltip: 'Reset Checklist',
+            icon: const Icon(Icons.restart_alt_outlined),
+            onPressed: () => _confirmResetChecklist(context, trip),
+          ),
         ],
       ),
       body: Column(
@@ -70,7 +78,7 @@ class _TripDetailScreenState extends State<TripDetailScreen> {
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     Text(
-                      '${trip.packedCount} / ${trip.items.length} packed',
+                      '${trip.packedCount} / ${trip.items.length} packed • ${trip.items.length - trip.packedCount} remaining',
                       style: Theme.of(context).textTheme.labelLarge,
                     ),
                     Text(
@@ -465,6 +473,40 @@ class _TripDetailScreenState extends State<TripDetailScreen> {
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(content: Text('Saved to custom templates')),
+        );
+      }
+    }
+  }
+
+  Future<void> _confirmResetChecklist(BuildContext context, Trip trip) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Reset Checklist?'),
+        content: const Text(
+          'This will mark all items in this trip as unpacked. Are you sure?',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(false),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(ctx).pop(true),
+            child: const Text('Reset'),
+          ),
+        ],
+      ),
+    );
+    if (confirmed == true && context.mounted) {
+      final resetItems =
+          trip.items.map((i) => i.copyWith(isPacked: false)).toList();
+      await context
+          .read<PackSmartProvider>()
+          .updateTrip(trip.copyWith(items: resetItems));
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Checklist reset')),
         );
       }
     }
