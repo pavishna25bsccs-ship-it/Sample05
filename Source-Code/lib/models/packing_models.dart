@@ -1,0 +1,272 @@
+import 'package:flutter/material.dart';
+
+enum PackingCategory {
+  clothing('Clothing', Icons.checkroom_outlined, Color(0xFF0D7C66)),
+  toiletries('Toiletries', Icons.soap_outlined, Color(0xFF0284C7)),
+  electronics('Electronics', Icons.devices_outlined, Color(0xFF7C3AED)),
+  documents('Documents', Icons.badge_outlined, Color(0xFFD97706)),
+  medicine('Medicine', Icons.medical_services_outlined, Color(0xFFDC2626)),
+  gear('Gear', Icons.backpack_outlined, Color(0xFF4F46E5)),
+  misc('Misc', Icons.category_outlined, Color(0xFF475569));
+
+  const PackingCategory(this.label, this.icon, this.color);
+  final String label;
+  final IconData icon;
+  final Color color;
+
+  static PackingCategory fromName(String name) {
+    return PackingCategory.values.firstWhere(
+      (c) => c.name == name,
+      orElse: () => PackingCategory.misc,
+    );
+  }
+}
+
+enum TripType {
+  beach('Beach', Icons.beach_access_outlined),
+  business('Business', Icons.work_outline),
+  weekend('Weekend', Icons.weekend_outlined),
+  camping('Camping', Icons.terrain_outlined),
+  international('International', Icons.flight_takeoff_outlined),
+  winter('Winter Ski', Icons.ac_unit_outlined);
+
+  const TripType(this.label, this.icon);
+  final String label;
+  final IconData icon;
+
+  static TripType fromName(String name) {
+    return TripType.values.firstWhere(
+      (t) => t.name == name,
+      orElse: () => TripType.weekend,
+    );
+  }
+}
+
+enum Climate {
+  hot('Hot', Icons.wb_sunny_outlined),
+  mild('Mild', Icons.cloud_outlined),
+  cold('Cold', Icons.ac_unit_outlined),
+  rainy('Rainy', Icons.umbrella_outlined);
+
+  const Climate(this.label, this.icon);
+  final String label;
+  final IconData icon;
+
+  static Climate fromName(String name) {
+    return Climate.values.firstWhere(
+      (c) => c.name == name,
+      orElse: () => Climate.mild,
+    );
+  }
+}
+
+class PackingItem {
+  const PackingItem({
+    required this.id,
+    required this.name,
+    required this.category,
+    this.quantity = 1,
+    this.weightGrams = 0,
+    this.isPacked = false,
+    this.isEssential = false,
+    this.notes = '',
+  });
+
+  final String id;
+  final String name;
+  final PackingCategory category;
+  final int quantity;
+  final int weightGrams;
+  final bool isPacked;
+  final bool isEssential;
+  final String notes;
+
+  int get totalWeightGrams => weightGrams * quantity;
+
+  PackingItem copyWith({
+    String? id,
+    String? name,
+    PackingCategory? category,
+    int? quantity,
+    int? weightGrams,
+    bool? isPacked,
+    bool? isEssential,
+    String? notes,
+  }) {
+    return PackingItem(
+      id: id ?? this.id,
+      name: name ?? this.name,
+      category: category ?? this.category,
+      quantity: quantity ?? this.quantity,
+      weightGrams: weightGrams ?? this.weightGrams,
+      isPacked: isPacked ?? this.isPacked,
+      isEssential: isEssential ?? this.isEssential,
+      notes: notes ?? this.notes,
+    );
+  }
+
+  Map<String, dynamic> toJson() => {
+        'id': id,
+        'name': name,
+        'category': category.name,
+        'quantity': quantity,
+        'weightGrams': weightGrams,
+        'isPacked': isPacked,
+        'isEssential': isEssential,
+        'notes': notes,
+      };
+
+  factory PackingItem.fromJson(Map<String, dynamic> json) => PackingItem(
+        id: json['id'] as String,
+        name: json['name'] as String,
+        category: PackingCategory.fromName(json['category'] as String? ?? 'misc'),
+        quantity: (json['quantity'] as num?)?.toInt() ?? 1,
+        weightGrams: (json['weightGrams'] as num?)?.toInt() ?? 0,
+        isPacked: json['isPacked'] as bool? ?? false,
+        isEssential: json['isEssential'] as bool? ?? false,
+        notes: json['notes'] as String? ?? '',
+      );
+}
+
+class Trip {
+  const Trip({
+    required this.id,
+    required this.name,
+    required this.destination,
+    required this.startDate,
+    required this.endDate,
+    this.type = TripType.weekend,
+    this.climate = Climate.mild,
+    this.travelers = 1,
+    this.weightLimitKg = 20.0,
+    this.items = const [],
+    this.isArchived = false,
+  });
+
+  final String id;
+  final String name;
+  final String destination;
+  final DateTime startDate;
+  final DateTime endDate;
+  final TripType type;
+  final Climate climate;
+  final int travelers;
+  final double weightLimitKg;
+  final List<PackingItem> items;
+  final bool isArchived;
+
+  int get durationDays {
+    final diff = endDate.difference(startDate).inDays + 1;
+    return diff < 1 ? 1 : diff;
+  }
+
+  int get packedCount => items.where((i) => i.isPacked).length;
+
+  double get progress => items.isEmpty ? 0.0 : packedCount / items.length;
+
+  int get totalWeightGrams =>
+      items.fold(0, (sum, item) => sum + item.totalWeightGrams);
+
+  double get totalWeightKg => totalWeightGrams / 1000.0;
+
+  Trip copyWith({
+    String? id,
+    String? name,
+    String? destination,
+    DateTime? startDate,
+    DateTime? endDate,
+    TripType? type,
+    Climate? climate,
+    int? travelers,
+    double? weightLimitKg,
+    List<PackingItem>? items,
+    bool? isArchived,
+  }) {
+    return Trip(
+      id: id ?? this.id,
+      name: name ?? this.name,
+      destination: destination ?? this.destination,
+      startDate: startDate ?? this.startDate,
+      endDate: endDate ?? this.endDate,
+      type: type ?? this.type,
+      climate: climate ?? this.climate,
+      travelers: travelers ?? this.travelers,
+      weightLimitKg: weightLimitKg ?? this.weightLimitKg,
+      items: items ?? this.items,
+      isArchived: isArchived ?? this.isArchived,
+    );
+  }
+
+  Map<String, dynamic> toJson() => {
+        'id': id,
+        'name': name,
+        'destination': destination,
+        'startDate': startDate.toIso8601String(),
+        'endDate': endDate.toIso8601String(),
+        'type': type.name,
+        'climate': climate.name,
+        'travelers': travelers,
+        'weightLimitKg': weightLimitKg,
+        'items': items.map((e) => e.toJson()).toList(),
+        'isArchived': isArchived,
+      };
+
+  factory Trip.fromJson(Map<String, dynamic> json) => Trip(
+        id: json['id'] as String,
+        name: json['name'] as String,
+        destination: json['destination'] as String? ?? '',
+        startDate: DateTime.parse(json['startDate'] as String),
+        endDate: DateTime.parse(json['endDate'] as String),
+        type: TripType.fromName(json['type'] as String? ?? 'weekend'),
+        climate: Climate.fromName(json['climate'] as String? ?? 'mild'),
+        travelers: (json['travelers'] as num?)?.toInt() ?? 1,
+        weightLimitKg: (json['weightLimitKg'] as num?)?.toDouble() ?? 20.0,
+        items: (json['items'] as List<dynamic>? ?? [])
+            .map((e) => PackingItem.fromJson(e as Map<String, dynamic>))
+            .toList(),
+        isArchived: json['isArchived'] as bool? ?? false,
+      );
+}
+
+class PackingTemplate {
+  const PackingTemplate({
+    required this.id,
+    required this.name,
+    required this.description,
+    required this.type,
+    required this.climate,
+    required this.items,
+    this.isCustom = false,
+  });
+
+  final String id;
+  final String name;
+  final String description;
+  final TripType type;
+  final Climate climate;
+  final List<PackingItem> items;
+  final bool isCustom;
+
+  Map<String, dynamic> toJson() => {
+        'id': id,
+        'name': name,
+        'description': description,
+        'type': type.name,
+        'climate': climate.name,
+        'items': items.map((e) => e.toJson()).toList(),
+        'isCustom': isCustom,
+      };
+
+  factory PackingTemplate.fromJson(Map<String, dynamic> json) =>
+      PackingTemplate(
+        id: json['id'] as String,
+        name: json['name'] as String,
+        description: json['description'] as String? ?? '',
+        type: TripType.fromName(json['type'] as String? ?? 'weekend'),
+        climate: Climate.fromName(json['climate'] as String? ?? 'mild'),
+        items: (json['items'] as List<dynamic>? ?? [])
+            .map((e) => PackingItem.fromJson(e as Map<String, dynamic>))
+            .toList(),
+        isCustom: json['isCustom'] as bool? ?? false,
+      );
+}
