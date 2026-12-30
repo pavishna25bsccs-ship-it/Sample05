@@ -222,10 +222,18 @@ class _CreateTripScreenState extends State<CreateTripScreen> {
                 return ChoiceChip(
                   avatar: Icon(c.icon, size: 18),
                   label: Text(c.label),
+                  tooltip: c.description,
                   selected: _climate == c,
                   onSelected: (_) => setState(() => _climate = c),
                 );
               }).toList(),
+            ),
+            const SizedBox(height: 6),
+            Text(
+              _climate.description,
+              style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                    color: scheme.outline,
+                  ),
             ),
             const SizedBox(height: 16),
             DropdownButtonFormField<PackingTemplate?>(

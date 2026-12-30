@@ -23,16 +23,19 @@ enum PackingCategory {
 }
 
 enum TripType {
-  beach('Beach', Icons.beach_access_outlined),
-  business('Business', Icons.work_outline),
-  weekend('Weekend', Icons.weekend_outlined),
-  camping('Camping', Icons.terrain_outlined),
-  international('International', Icons.flight_takeoff_outlined),
-  winter('Winter Ski', Icons.ac_unit_outlined);
+  weekend('Weekend', Icons.weekend_outlined, 'Short 2–3 day getaway'),
+  trekking('Trekking', Icons.terrain_outlined, 'Trails, camping & outdoor gear'),
+  business('Business', Icons.work_outline, 'Work travel, laptop & formal wear'),
+  custom('Custom', Icons.tune_outlined, 'Build your own packing list'),
+  beach('Beach', Icons.beach_access_outlined, 'Sun, swim & coastal essentials'),
+  camping('Camping', Icons.forest_outlined, 'Overnight camp & survival gear'),
+  international('International', Icons.flight_takeoff_outlined, 'Passport, adapters & long-haul'),
+  winter('Winter Ski', Icons.ac_unit_outlined, 'Cold-weather & snow gear');
 
-  const TripType(this.label, this.icon);
+  const TripType(this.label, this.icon, this.description);
   final String label;
   final IconData icon;
+  final String description;
 
   static TripType fromName(String name) {
     return TripType.values.firstWhere(
@@ -43,14 +46,15 @@ enum TripType {
 }
 
 enum Climate {
-  hot('Hot', Icons.wb_sunny_outlined),
-  mild('Mild', Icons.cloud_outlined),
-  cold('Cold', Icons.ac_unit_outlined),
-  rainy('Rainy', Icons.umbrella_outlined);
+  hot('Hot', Icons.wb_sunny_outlined, 'Warm & sunny; pack light & sun protection'),
+  cold('Cold', Icons.ac_unit_outlined, 'Chilly or freezing; pack warm layers'),
+  rainy('Rainy', Icons.umbrella_outlined, 'Wet weather; pack waterproof gear'),
+  mild('Mild', Icons.cloud_outlined, 'Moderate temperatures; pack versatile layers');
 
-  const Climate(this.label, this.icon);
+  const Climate(this.label, this.icon, this.description);
   final String label;
   final IconData icon;
+  final String description;
 
   static Climate fromName(String name) {
     return Climate.values.firstWhere(
