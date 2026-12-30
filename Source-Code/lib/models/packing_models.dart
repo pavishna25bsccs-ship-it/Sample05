@@ -3,9 +3,11 @@ import 'package:flutter/material.dart';
 enum PackingCategory {
   clothing('Clothing', Icons.checkroom_outlined, Color(0xFF0D7C66)),
   toiletries('Toiletries', Icons.soap_outlined, Color(0xFF0284C7)),
-  electronics('Electronics', Icons.devices_outlined, Color(0xFF7C3AED)),
   documents('Documents', Icons.badge_outlined, Color(0xFFD97706)),
-  medicine('Medicine', Icons.medical_services_outlined, Color(0xFFDC2626)),
+  electronics('Electronics', Icons.devices_outlined, Color(0xFF7C3AED)),
+  medicine('Medicines', Icons.medication_outlined, Color(0xFFDC2626)),
+  firstAid('First Aid', Icons.medical_services_outlined, Color(0xFFE11D48)),
+  travelEssentials('Travel Essentials', Icons.luggage_outlined, Color(0xFF0F766E)),
   gear('Gear', Icons.backpack_outlined, Color(0xFF4F46E5)),
   misc('Misc', Icons.category_outlined, Color(0xFF475569));
 

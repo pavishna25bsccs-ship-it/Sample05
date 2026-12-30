@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'providers/packsmart_provider.dart';
-import 'screens/insights_screen.dart';
+import 'screens/forgotten_items_screen.dart';
 import 'screens/settings_screen.dart';
 import 'screens/splash_screen.dart';
 import 'screens/templates_screen.dart';
@@ -50,7 +50,7 @@ class _AppShellState extends State<AppShell> {
     final screens = [
       TripsScreen(onOpenTemplates: () => setState(() => _index = 1)),
       const TemplatesScreen(),
-      const InsightsScreen(),
+      const ForgottenItemsScreen(),
       const SettingsScreen(),
     ];
 
@@ -61,19 +61,19 @@ class _AppShellState extends State<AppShell> {
         onDestinationSelected: (i) => setState(() => _index = i),
         destinations: const [
           NavigationDestination(
+            icon: Icon(Icons.home_outlined),
+            selectedIcon: Icon(Icons.home),
+            label: 'Home',
+          ),
+          NavigationDestination(
             icon: Icon(Icons.luggage_outlined),
             selectedIcon: Icon(Icons.luggage),
-            label: 'Trips',
+            label: 'Saved Trips',
           ),
           NavigationDestination(
-            icon: Icon(Icons.bookmark_outline),
-            selectedIcon: Icon(Icons.bookmark),
-            label: 'Templates',
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.insights_outlined),
-            selectedIcon: Icon(Icons.insights),
-            label: 'Insights',
+            icon: Icon(Icons.report_problem_outlined),
+            selectedIcon: Icon(Icons.report_problem),
+            label: 'Forgotten',
           ),
           NavigationDestination(
             icon: Icon(Icons.settings_outlined),
