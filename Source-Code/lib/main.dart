@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 import 'providers/packsmart_provider.dart';
 import 'screens/insights_screen.dart';
 import 'screens/settings_screen.dart';
+import 'screens/splash_screen.dart';
 import 'screens/templates_screen.dart';
 import 'screens/trips_screen.dart';
 import 'theme/app_theme.dart';
@@ -29,7 +30,7 @@ class PackSmartApp extends StatelessWidget {
       theme: AppTheme.light(),
       darkTheme: AppTheme.dark(),
       themeMode: themeMode,
-      home: const AppShell(),
+      home: const SplashScreen(nextScreen: AppShell()),
     );
   }
 }
@@ -44,24 +45,17 @@ class AppShell extends StatefulWidget {
 class _AppShellState extends State<AppShell> {
   int _index = 0;
 
-  static const _screens = [
-    TripsScreen(),
-    TemplatesScreen(),
-    InsightsScreen(),
-    SettingsScreen(),
-  ];
-
   @override
   Widget build(BuildContext context) {
-    final isLoaded = context.watch<PackSmartProvider>().isLoaded;
-    if (!isLoaded) {
-      return const Scaffold(
-        body: Center(child: CircularProgressIndicator()),
-      );
-    }
+    final screens = [
+      TripsScreen(onOpenTemplates: () => setState(() => _index = 1)),
+      const TemplatesScreen(),
+      const InsightsScreen(),
+      const SettingsScreen(),
+    ];
 
     return Scaffold(
-      body: IndexedStack(index: _index, children: _screens),
+      body: IndexedStack(index: _index, children: screens),
       bottomNavigationBar: NavigationBar(
         selectedIndex: _index,
         onDestinationSelected: (i) => setState(() => _index = i),
